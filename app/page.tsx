@@ -1,0 +1,34 @@
+"use client";
+import { useState } from "react";
+import { Activity, Bot, BrainCircuit, CheckCircle2, CircleDot, ClipboardList, Clock3, Gauge, LayoutDashboard, LockKeyhole, Pause, Play, ShieldCheck, Users, X } from "lucide-react";
+
+type Tab = "overview"|"proposals"|"projects"|"team"|"activity"|"control";
+const nav: {id:Tab;label:string;icon:typeof LayoutDashboard}[] = [
+{id:"overview",label:"OVERVIEW",icon:LayoutDashboard},{id:"proposals",label:"PROPOSALS",icon:ClipboardList},{id:"projects",label:"PROJECTS",icon:BrainCircuit},{id:"team",label:"AI ORGANIZATION",icon:Users},{id:"activity",label:"ACTIVITY LOG",icon:Activity},{id:"control",label:"CONTROL CENTER",icon:Gauge}
+];
+export default function Home(){
+ const [tab,setTab]=useState<Tab>("overview");
+ const [paused,setPaused]=useState(true);
+ const [modal,setModal]=useState<"approve"|"reject"|"changes"|null>(null);
+ const [note,setNote]=useState("");
+ const [decision,setDecision]=useState("未提出");
+ const [logs,setLogs]=useState<string[]>(["ダッシュボードの初期セットアップが完了しました。","企画書の事前承認ゲートを有効化しました。"]);
+ const [showDraft,setShowDraft]=useState(false);
+ const title=nav.find(n=>n.id===tab)?.label??"OVERVIEW";
+ function decide(){const label=modal==="approve"?"承認（デモ）":modal==="reject"?"却下（デモ）":"修正依頼（デモ）";setDecision(label);setLogs(v=>[label+"："+(note||"コメントなし"),...v]);setModal(null);setNote("");}
+ return <div className="shell">
+ <aside className="side"><div className="brand">AUTONOMOUS<br/>AI <span>TEAM</span><small>HUMAN-GUIDED INTELLIGENCE</small></div><div className="navlabel">WORKSPACE</div><div className="navwrap">{nav.map(n=><button key={n.id} className={"nav "+(tab===n.id?"active":"")} onClick={()=>setTab(n.id)}><n.icon size={16}/>{n.label}{n.id==="proposals"?<span className="count">01</span>:null}</button>)}</div><div className="sidebottom"><span className="statusdot"/>{paused?"SYSTEM PAUSED":"SYSTEM READY"}<br/>External actions are approval-gated.</div></aside>
+ <main className="main"><header className="top"><div><div className="eyebrow">AUTONOMOUS RESEARCH NETWORK / 2027</div><h1>{title==="OVERVIEW"?"Command Center":title}</h1><div className="sub">社会課題に挑む、自律型AI組織の管制室。</div></div><div className="date">22 DEC 2026　/　JST</div></header>
+ {tab==="overview"&&<><section className="banner"><div><h2>人間の承認を中心に、自律的なAIチームを。</h2><p>AIは課題を発見し、企画書を提出します。あなたの承認なしにプロジェクトは開始されません。</p></div><span className="pill"><LockKeyhole size={12} style={{display:"inline",verticalAlign:"middle",marginRight:5}}/>PROPOSAL GATE ACTIVE</span></section>
+ <section className="stats"><div className="stat"><label>ACTIVE PROJECTS</label><strong>00</strong><small>進行中のプロジェクト</small></div><div className="stat"><label>AI AGENTS</label><strong>00</strong><small>稼働中のAIエージェント</small></div><div className="stat"><label>PENDING PROPOSALS</label><strong>00</strong><small>承認待ちの企画書</small></div><div className="stat"><label>MONTHLY BUDGET</label><strong>—</strong><small>予算設定前</small></div></section>
+ <div className="grid2"><section className="panel"><div className="panelhead"><h3>PROJECT PIPELINE</h3><span>LIVE OVERVIEW</span></div><div className="empty"><strong>まだプロジェクトはありません</strong>AI接続と調査設定が完了すると、ここに発見・企画・実行状況が表示されます。</div></section><section className="panel"><div className="panelhead"><h3>RECENT ACTIVITY</h3><span>LOCAL PREVIEW</span></div>{logs.slice(0,4).map((l,i)=><div className="activity" key={i}><i className="bullet"/><div><p>{l}</p><small>JUST NOW</small></div></div>)}</section></div></>}
+ {tab==="proposals"&&<><h2 className="sectiontitle">企画書の承認</h2><p className="sectiondesc">AIが作成した企画を確認し、承認・却下・修正依頼を行います。</p><div className="proposal"><span className="tag">PROPOSAL GATE</span><h3>企画書はまだ届いていません</h3><p>AIリサーチ機能を接続すると、世界の社会課題を調査したうえで企画書がここに届きます。企画書には課題・根拠・目標・解決案・調査計画・チーム構成・予算・リスク・評価基準を含めます。</p><div className="notice">安全ルール：承認されるまで内部プロジェクトも開始しません。公開・外部連絡・支出・現実世界での実験には、別途あなたの承認が必要です。</div><p>現在の状態：<b>{decision}</b></p><button className="button secondary" onClick={()=>setShowDraft(v=>!v)}>{showDraft?"説明を閉じる":"企画書フォーマットを見る"}</button>{showDraft&&<div className="notice">1. 社会課題と根拠　2. 解決したい目標　3. 提案する解決策　4. 調査・開発計画　5. AIチーム構成　6. 予算見積もり　7. リスクと安全対策　8. 成果の評価方法</div>}</div></>}
+ {tab==="projects"&&<><h2 className="sectiontitle">Projects</h2><p className="sectiondesc">承認済みプロジェクトと進捗を管理します。</p><div className="empty"><strong>プロジェクトはまだありません</strong>企画書の承認後、ここにタスク・成果物・進捗が表示されます。</div></>}
+ {tab==="team"&&<><h2 className="sectiontitle">AI Organization</h2><p className="sectiondesc">プロジェクトに応じてAIの役割を編成します。</p><div className="grid2">{[["RESEARCHER","社会課題・資料の調査"],["ANALYST","根拠とデータの分析"],["STRATEGIST","解決策と計画の立案"],["BUILDER","承認範囲内の試作品開発"],["REVIEWER","品質・安全性の確認"],["DIRECTOR","タスク分担と進行管理"]].map(([r,d])=><div className="panel" key={r}><div className="panelhead"><h3>{r}</h3><Bot size={17} color="#b8f36b"/></div><p className="muted" style={{fontSize:12}}>{d}</p><span className="tag">NOT CONNECTED</span></div>)}</div></>}
+ {tab==="activity"&&<><h2 className="sectiontitle">Activity Log</h2><p className="sectiondesc">承認・変更・AIの作業履歴を記録します。</p><div className="panel">{logs.map((l,i)=><div className="activity" key={i}><i className="bullet"/><div><p>{l}</p><small>LOCAL PREVIEW · JUST NOW</small></div></div>)}</div></>}
+ {tab==="control"&&<><h2 className="sectiontitle">Control Center</h2><p className="sectiondesc">AIの稼働状態と、外部への影響を伴う操作を管理します。</p><div className="panel"><div className="panelhead"><h3>SYSTEM STATUS</h3><span>{paused?"PAUSED":"READY"}</span></div><p className="muted" style={{fontSize:12,lineHeight:1.8}}>現在は安全のため停止状態です。これは画面上のプレビュー設定で、実際のAIワーカーはまだ接続されていません。</p><button className="button" onClick={()=>{setPaused(v=>!v);setLogs(v=>[(paused?"稼働準備状態に変更（デモ）":"停止状態に変更（デモ）"),...v]);}}>{paused?<Play size={14} style={{display:"inline",marginRight:7}}/>:<Pause size={14} style={{display:"inline",marginRight:7}}/>}{paused?"稼働準備にする":"停止する"}</button></div><div className="panel"><div className="panelhead"><h3>APPROVAL POLICY</h3><ShieldCheck size={17} color="#b8f36b"/></div>{["企画書の承認前はプロジェクト開始禁止","公開・外部連絡は別途承認必須","支出・実世界の実験は別途承認必須","予算上限・実行回数・停止条件をサーバー側で強制"].map(x=><div className="activity" key={x}><CheckCircle2 size={15} color="#b8f36b"/><p>{x}</p></div>)}</div></>}
+ <footer className="muted" style={{fontSize:10,marginTop:28}}>AUTONOMOUS AI TEAM · EARLY ACCESS BUILD · AI WORKERS NOT CONNECTED</footer>
+ </main>
+ {modal&&<div className="modalback" onClick={()=>setModal(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button onClick={()=>setModal(null)} style={{float:"right",background:"none",border:0,color:"white"}}><X size={18}/></button><h2>{modal==="approve"?"企画を承認":modal==="reject"?"企画を却下":"修正を依頼"}</h2><p>これは画面プレビュー用の操作です。実際のAI実行や承認記録には接続されていません。</p><textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="コメント（任意）"/><div className="modalactions"><button className="button secondary" onClick={()=>setModal(null)}>キャンセル</button><button className="button" onClick={decide}>記録する（デモ）</button></div></div></div>}
+ </div>;
+}
